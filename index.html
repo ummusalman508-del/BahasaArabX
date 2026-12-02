@@ -1,0 +1,722 @@
+/* ==========================================================================
+   KONFIGURASI GURU (SILAKAN GANTI TAUTAN DI BAGIAN INI)
+   ========================================================================== */
+const CONFIG = {
+  // 1. Ganti dengan URL Google Docs materi الكلمة yang sudah diset "Siapa saja yang memiliki link dapat melihat"
+  GOOGLE_DOCS_URL: "[LINK GOOGLE DOCS MATERI الكلمة]",
+
+  // 2. Ganti dengan URL Web App hasil Deploy dari Google Apps Script
+  GOOGLE_APPS_SCRIPT_URL: "PASTE_URL_WEB_APP_APPS_SCRIPT_DI_SINI",
+
+  // 3. Nama materi yang akan tercatat otomatis di Google Sheets
+  MATERI_NAME: "الكلمة (Al-Kalimah) - Kelas XII"
+};
+
+/* ==========================================================================
+   BANK DATA: PERMAINAN KLASIFIKASI KATA
+   ========================================================================== */
+const GAME_WORDS = [
+  { word: "مُحَمَّدٌ", meaning: "Muhammad (Nama orang)", type: "Isim", reason: "مُحَمَّدٌ adalah nama orang dan bertanwin, tidak terikat waktu, sehingga termasuk Isim." },
+  { word: "كَتَبَ", meaning: "Telah menulis", type: "Fiil", reason: "كَتَبَ menunjukkan pekerjaan menulis di masa lampau (Fi'il Madhi)." },
+  { word: "فِي", meaning: "Di / Di dalam", type: "Harf", reason: "فِي adalah kata depan (Harf Jar) yang maknanya sempurna jika bersambung dengan kata lain." },
+  { word: "مَدْرَسَةٌ", meaning: "Sekolah", type: "Isim", reason: "مَدْرَسَةٌ adalah kata benda tempat dan diakhiri ta marbuthah bertanwin, termasuk Isim." },
+  { word: "يَكْتُبُ", meaning: "Sedang/akan menulis", type: "Fiil", reason: "يَكْتُبُ adalah kata kerja yang terikat waktu sekarang atau akan datang (Fi'il Mudhari')." },
+  { word: "إِلَى", meaning: "Ke / Menuju", type: "Harf", reason: "إِلَى adalah kata tugas (Harf Jar) yang menunjukkan arah tujuan." },
+  { word: "اُكْتُبْ", meaning: "Tulislah!", type: "Fiil", reason: "اُكْتُبْ adalah kata kerja perintah (Fi'il Amr) yang menuntut pekerjaan setelah waktu bicara." },
+  { word: "طَالِبٌ", meaning: "Siswa / Pelajar", type: "Isim", reason: "طَالِبٌ menunjukkan pelaku/orang dan bertanwin, maka termasuk kategori Isim." }
+];
+
+/* ==========================================================================
+   BANK DATA: 10 SOAL LATIHAN PILIHAN GANDA
+   ========================================================================== */
+const LATIHAN_QUESTIONS = [
+  {
+    topic: "Pengertian Al-Kalimah",
+    question: "Apa pengertian yang tepat dari <span class='arabic-inline' lang='ar' dir='rtl'>الكَلِمَة</span> dalam ilmu Nahwu?",
+    options: [
+      "Lafaz atau ucapan yang menunjukkan suatu makna tunggal",
+      "Susunan minimal dua kata yang sudah memberikan pemahaman sempurna",
+      "Setiap bunyi yang keluar dari mulut meskipun tidak memiliki arti",
+      "Huruf hijaiyah yang berdiri sendiri tanpa harakat"
+    ],
+    answer: 0,
+    explanation: "Definisi baku Al-Kalimah adalah 'لَفْظٌ يَدُلُّ عَلَى مَعْنًى' yaitu lafaz yang menunjukkan suatu makna."
+  },
+  {
+    topic: "Pembagian Al-Kalimah",
+    question: "Dalam tata bahasa Arab, <span class='arabic-inline' lang='ar' dir='rtl'>الكَلِمَة</span> terbagi menjadi tiga macam, yaitu ...",
+    options: [
+      "Mubtada, Khabar, dan Fa'il",
+      "Madhi, Mudhari', dan Amr",
+      "Isim, Fi'il, dan Harf",
+      "Marfu', Manshub, dan Majrur"
+    ],
+    answer: 2,
+    explanation: "الكلمة تنقسم إلى ثلاثة أقسام: اسم، وفعل، وحرف (Isim, Fi'il, dan Harf)."
+  },
+  {
+    topic: "Konsep Isim",
+    question: "Perbedaan mendasar antara <span class='arabic-inline' lang='ar' dir='rtl'>اِسْم</span> dan <span class='arabic-inline' lang='ar' dir='rtl'>فِعْل</span> terletak pada ...",
+    options: [
+      "Jumlah huruf penyusun katanya",
+      "Keterikatan dengan waktu (zaman)",
+      "Harus atau tidaknya memakai harakat tanwin",
+      "Letaknya yang selalu berada di awal kalimat"
+    ],
+    answer: 1,
+    explanation: "Isim menunjukkan makna mandiri tanpa terikat waktu, sedangkan Fi'il selalu berkaitan dengan waktu (lampau, sedang/akan, perintah)."
+  },
+  {
+    topic: "Identifikasi Isim",
+    question: "Manakah di antara kata-kata berikut yang termasuk kelompok <span class='arabic-inline' lang='ar' dir='rtl'>اِسْم</span>?",
+    options: [
+      "<span class='arabic-inline' lang='ar' dir='rtl'>كَتَبَ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>عَلَى</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>كِتَابٌ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>يَكْتُبُ</span>"
+    ],
+    answer: 2,
+    explanation: "كِتَابٌ (buku) adalah kata benda dan bertanwin, sehingga merupakan Isim."
+  },
+  {
+    topic: "Identifikasi Fi'il",
+    question: "Kata <span class='arabic-inline' lang='ar' dir='rtl'>يَكْتُبُ</span> termasuk jenis kata ...",
+    options: [
+      "Isim, karena menunjukkan nama orang",
+      "Harf, karena diawali huruf ya",
+      "Fi'il, karena menunjukkan perbuatan yang terikat waktu",
+      "Isim, karena tidak memiliki tanwin"
+    ],
+    answer: 2,
+    explanation: "يَكْتُبُ (sedang/akan menulis) adalah Fi'il Mudhari' yang terikat waktu sekarang atau akan datang."
+  },
+  {
+    topic: "Identifikasi Fi'il",
+    question: "Bentuk kata kerja perintah (Fi'il Amr) dari kata dasar menulis pada materi adalah ...",
+    options: [
+      "<span class='arabic-inline' lang='ar' dir='rtl'>كَتَبَ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>يَكْتُبُ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>كِتَابٌ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>اُكْتُبْ</span>"
+    ],
+    answer: 3,
+    explanation: "اُكْتُبْ bermakna 'Tulislah!', termasuk Fi'il Amr."
+  },
+  {
+    topic: "Identifikasi Harf",
+    question: "Kata yang tidak memiliki makna sempurna kecuali jika bersambung dengan kata lain disebut ...",
+    options: [
+      "<span class='arabic-inline' lang='ar' dir='rtl'>حَرْفٌ</span> (Harf)",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>اِسْمٌ</span> (Isim)",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>فِعْلٌ</span> (Fi'il)",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>جُمْلَةٌ</span> (Jumlah)"
+    ],
+    answer: 0,
+    explanation: "Harf (kata tugas) seperti مِنْ، إِلَى، فِي baru jelas fungsinya ketika dirangkai dengan Isim atau Fi'il."
+  },
+  {
+    topic: "Identifikasi Harf",
+    question: "Manakah rangkaian kata berikut yang seluruhnya merupakan <span class='arabic-inline' lang='ar' dir='rtl'>حَرْف</span>?",
+    options: [
+      "<span class='arabic-inline' lang='ar' dir='rtl'>مُحَمَّدٌ ، طَالِبٌ ، كِتَابٌ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>مِنْ ، إِلَى ، فِي ، عَلَى</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>كَتَبَ ، يَكْتُبُ ، اُكْتُبْ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>مَدْرَسَةٌ ، فِي ، طَالِبٌ</span>"
+    ],
+    answer: 1,
+    explanation: "مِنْ (dari), إِلَى (ke), فِي (di), dan عَلَى (di atas) semuanya adalah kata tugas (Harf)."
+  },
+  {
+    topic: "Penerapan dalam Kalimat",
+    question: "Perhatikan kalimat: <span class='arabic-inline' lang='ar' dir='rtl'>يَكْتُبُ الطَّالِبُ الدَّرْسَ فِي الْمَدْرَسَةِ</span>. Kata yang termasuk <span class='arabic-inline' lang='ar' dir='rtl'>حَرْف</span> adalah ...",
+    options: [
+      "<span class='arabic-inline' lang='ar' dir='rtl'>يَكْتُبُ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>الطَّالِبُ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>فِي</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>الْمَدْرَسَةِ</span>"
+    ],
+    answer: 2,
+    explanation: "Kata فِي (di) adalah Harf Jar yang menghubungkan kata kerja dengan keterangan tempat."
+  },
+  {
+    topic: "Penerapan dalam Kalimat",
+    question: "Pada kalimat <span class='arabic-inline' lang='ar' dir='rtl'>كَتَبَ مُحَمَّدٌ وَطَالِبٌ</span>, jenis kata secara berurutan dari kanan ke kiri adalah ...",
+    options: [
+      "Fi'il – Isim – Harf – Isim",
+      "Isim – Fi'il – Harf – Isim",
+      "Fi'il – Harf – Isim – Isim",
+      "Isim – Isim – Fi'il – Harf"
+    ],
+    answer: 0,
+    explanation: "كَتَبَ (Fi'il), مُحَمَّدٌ (Isim), وَ (Harf 'Athaf), dan طَالِبٌ (Isim)."
+  }
+];
+
+/* ==========================================================================
+   BANK DATA: 10 SOAL EVALUASI AKHIR (AKAN DIACAK SAAT DIKERJAKAN)
+   ========================================================================== */
+const EVALUATION_QUESTIONS = [
+  {
+    id: "ev1",
+    question: "Pernyataan berikut yang paling tepat menjelaskan istilah <span class='arabic-inline' lang='ar' dir='rtl'>الكَلِمَة</span> dalam bahasa Arab adalah ...",
+    options: [
+      "Lafaz yang menunjukkan suatu makna tunggal",
+      "Kalimat panjang yang terdiri atas subjek dan predikat",
+      "Setiap tulisan Arab yang memiliki tanda baca tanwin",
+      "Kata kerja yang terikat oleh waktu lampau dan sekarang"
+    ],
+    correctText: "Lafaz yang menunjukkan suatu makna tunggal"
+  },
+  {
+    id: "ev2",
+    question: "Kata yang menunjukkan makna peristiwa atau pekerjaan yang berkaitan dengan waktu disebut ...",
+    options: [
+      "<span class='arabic-inline' lang='ar' dir='rtl'>فِعْلٌ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>اِسْمٌ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>حَرْفٌ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>لَفْظٌ</span>"
+    ],
+    correctText: "<span class='arabic-inline' lang='ar' dir='rtl'>فِعْلٌ</span>"
+  },
+  {
+    id: "ev3",
+    question: "Salah satu ciri utama kata yang termasuk <span class='arabic-inline' lang='ar' dir='rtl'>اِسْم</span> adalah ...",
+    options: [
+      "Maknanya tidak terikat dengan waktu lampau, sekarang, maupun akan datang",
+      "Selalu membutuhkan kata lain agar maknanya dapat dipahami",
+      "Menunjukkan perintah untuk melakukan suatu aktivitas",
+      "Tidak pernah menerima awalan Alif Lam (الـ) maupun tanwin"
+    ],
+    correctText: "Maknanya tidak terikat dengan waktu lampau, sekarang, maupun akan datang"
+  },
+  {
+    id: "ev4",
+    question: "Perhatikan daftar kata berikut: (1) <span class='arabic-inline' lang='ar' dir='rtl'>مَدْرَسَةٌ</span> (2) <span class='arabic-inline' lang='ar' dir='rtl'>كَتَبَ</span> (3) <span class='arabic-inline' lang='ar' dir='rtl'>طَالِبٌ</span> (4) <span class='arabic-inline' lang='ar' dir='rtl'>مِنْ</span>. Nomor yang menunjukkan <span class='arabic-inline' lang='ar' dir='rtl'>اِسْم</span> adalah ...",
+    options: [
+      "(1) dan (3)",
+      "(1) dan (2)",
+      "(2) dan (4)",
+      "(3) dan (4)"
+    ],
+    correctText: "(1) dan (3)"
+  },
+  {
+    id: "ev5",
+    question: "Kata <span class='arabic-inline' lang='ar' dir='rtl'>عَلَى</span> dan <span class='arabic-inline' lang='ar' dir='rtl'>وَ</span> diklasifikasikan ke dalam jenis <span class='arabic-inline' lang='ar' dir='rtl'>حَرْف</span> karena ...",
+    options: [
+      "Keduanya merupakan kata tugas yang maknanya muncul bila disertai kata lain",
+      "Keduanya merupakan kata benda yang menunjukkan tempat",
+      "Keduanya menunjukkan aktivitas yang sedang dikerjakan",
+      "Keduanya dapat berdiri sendiri sebagai satu kalimat sempurna"
+    ],
+    correctText: "Keduanya merupakan kata tugas yang maknanya muncul bila disertai kata lain"
+  },
+  {
+    id: "ev6",
+    question: "Pada kalimat <span class='arabic-inline' lang='ar' dir='rtl'>الْكِتَابُ عَلَى الْمَكْتَبِ</span> (Buku itu di atas meja), fungsi kata <span class='arabic-inline' lang='ar' dir='rtl'>عَلَى</span> adalah ...",
+    options: [
+      "Harf yang menghubungkan kata benda dengan keterangan tempat",
+      "Fi'il yang menunjukkan pekerjaan meletakkan buku",
+      "Isim yang menjelaskan sifat dari buku tersebut",
+      "Kata kerja perintah agar meletakkan buku di meja"
+    ],
+    correctText: "Harf yang menghubungkan kata benda dengan keterangan tempat"
+  },
+  {
+    id: "ev7",
+    question: "Manakah di antara kata berikut yang menunjukkan <span class='arabic-inline' lang='ar' dir='rtl'>فِعْلٌ</span> dalam bentuk perintah?",
+    options: [
+      "<span class='arabic-inline' lang='ar' dir='rtl'>اُكْتُبْ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>كِتَابٌ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>مُحَمَّدٌ</span>",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>إِلَى</span>"
+    ],
+    correctText: "<span class='arabic-inline' lang='ar' dir='rtl'>اُكْتُبْ</span>"
+  },
+  {
+    id: "ev8",
+    question: "Dalam kalimat <span class='arabic-inline' lang='ar' dir='rtl'>ذَهَبَ مُحَمَّدٌ إِلَى الْمَدْرَسَةِ</span>, jumlah kata yang termasuk <span class='arabic-inline' lang='ar' dir='rtl'>اِسْم</span> ada sebanyak ...",
+    options: [
+      "2 kata (مُحَمَّدٌ dan الْمَدْرَسَةِ)",
+      "1 kata (ذَهَبَ)",
+      "3 kata (ذَهَبَ، مُحَمَّدٌ، إِلَى)",
+      "4 kata (semua kata adalah Isim)"
+    ],
+    correctText: "2 kata (مُحَمَّدٌ dan الْمَدْرَسَةِ)"
+  },
+  {
+    id: "ev9",
+    question: "Jika sebuah kata diawali huruf <span class='arabic-inline' lang='ar' dir='rtl'>الـ</span> seperti <span class='arabic-inline' lang='ar' dir='rtl'>اَلطَّالِبُ</span>, maka dipastikan kata tersebut adalah ...",
+    options: [
+      "<span class='arabic-inline' lang='ar' dir='rtl'>اِسْمٌ</span> (Isim)",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>فِعْلٌ</span> (Fi'il)",
+      "<span class='arabic-inline' lang='ar' dir='rtl'>حَرْفٌ</span> (Harf)",
+      "Kata kerja lampau"
+    ],
+    correctText: "<span class='arabic-inline' lang='ar' dir='rtl'>اِسْمٌ</span> (Isim)"
+  },
+  {
+    id: "ev10",
+    question: "Analisis yang benar untuk kalimat <span class='arabic-inline' lang='ar' dir='rtl'>يَكْتُبُ طَالِبٌ فِي كِتَابٍ</span> adalah ...",
+    options: [
+      "Terdiri dari 1 Fi'il, 2 Isim, dan 1 Harf",
+      "Terdiri dari 2 Fi'il, 1 Isim, dan 1 Harf",
+      "Terdiri dari 1 Fi'il, 1 Isim, dan 2 Harf",
+      "Terdiri dari 3 Isim dan 1 Fi'il"
+    ],
+    correctText: "Terdiri dari 1 Fi'il, 2 Isim, dan 1 Harf"
+  }
+];
+
+/* ==========================================================================
+   STATE APLIKASI
+   ========================================================================== */
+let gameIndex = 0;
+let gameScore = 0;
+let shuffledGameWords = [];
+
+let latihanIndex = 0;
+let latihanScore = 0;
+
+let currentStudent = { name: "", className: "" };
+let activeEvalQuestions = [];
+let latestEvalResult = null;
+let isResultSaved = false;
+
+/* ==========================================================================
+   INISIALISASI SAAT HALAMAN DIMUAT
+   ========================================================================== */
+document.addEventListener("DOMContentLoaded", () => {
+  // Set tautan Google Docs dari CONFIG
+  const docsBtn = document.getElementById("btn-google-docs");
+  if (docsBtn && CONFIG.GOOGLE_DOCS_URL) {
+    docsBtn.href = CONFIG.GOOGLE_DOCS_URL;
+  }
+
+  initGame();
+  initLatihan();
+});
+
+/* ==========================================================================
+   NAVIGASI ANTAR HALAMAN
+   ========================================================================== */
+function startLearning() {
+  document.getElementById("main-navbar").style.display = "block";
+  navigateTo("page-materi");
+}
+
+function navigateTo(pageId) {
+  // Tampilkan navbar kecuali di halaman pembuka
+  const navbar = document.getElementById("main-navbar");
+  navbar.style.display = pageId === "page-home" ? "none" : "block";
+
+  // Sembunyikan semua halaman
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(pageId).classList.add("active");
+
+  // Update status tombol aktif di navbar
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.target === pageId);
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ==========================================================================
+   LOGIKA MATERI INTERAKTIF
+   ========================================================================== */
+function showMateriTab(tabId, btnElement) {
+  document.querySelectorAll(".materi-panel").forEach(panel => panel.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+  btnElement.classList.add("active");
+}
+
+function toggleDetail(detailId) {
+  const el = document.getElementById(detailId);
+  el.classList.toggle("hidden");
+}
+
+/* ==========================================================================
+   UTILITAS PENGACAK ARRAY (FISHER-YATES)
+   ========================================================================== */
+function shuffleArray(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* ==========================================================================
+   LOGIKA PERMAINAN KLASIFIKASI KATA
+   ========================================================================== */
+function initGame() {
+  gameIndex = 0;
+  gameScore = 0;
+  shuffledGameWords = shuffleArray(GAME_WORDS);
+
+  document.getElementById("game-area").classList.remove("hidden");
+  document.getElementById("game-complete-card").classList.add("hidden");
+  document.getElementById("game-max").textContent = shuffledGameWords.length;
+  document.getElementById("game-total").textContent = shuffledGameWords.length * 10;
+  updateGameScore();
+  renderGameQuestion();
+}
+
+function renderGameQuestion() {
+  const current = shuffledGameWords[gameIndex];
+  document.getElementById("game-num").textContent = gameIndex + 1;
+  document.getElementById("game-word").textContent = current.word;
+  document.getElementById("game-meaning").textContent = `(Arti: ${current.meaning})`;
+
+  const progress = (gameIndex / shuffledGameWords.length) * 100;
+  document.getElementById("game-progress").style.width = `${progress}%`;
+
+  // Reset tombol dan feedback
+  document.querySelectorAll(".class-btn").forEach(btn => btn.disabled = false);
+  const fbBox = document.getElementById("game-feedback");
+  fbBox.classList.add("hidden");
+  fbBox.classList.remove("is-correct", "is-wrong");
+}
+
+function checkGameAnswer(selectedType) {
+  const current = shuffledGameWords[gameIndex];
+  const isCorrect = selectedType === current.type;
+
+  document.querySelectorAll(".class-btn").forEach(btn => btn.disabled = true);
+
+  const fbBox = document.getElementById("game-feedback");
+  const fbTitle = document.getElementById("game-fb-title");
+  const fbDesc = document.getElementById("game-fb-desc");
+
+  fbBox.classList.remove("hidden");
+
+  if (isCorrect) {
+    gameScore += 10;
+    updateGameScore();
+    fbBox.classList.add("is-correct");
+    fbTitle.textContent = "✅ Tepat Sekali!";
+  } else {
+    fbBox.classList.add("is-wrong");
+    fbTitle.textContent = `❌ Kurang Tepat (Jawaban: ${current.type})`;
+  }
+
+  fbDesc.textContent = current.reason;
+
+  const nextBtn = document.getElementById("game-next-btn");
+  nextBtn.textContent = gameIndex === shuffledGameWords.length - 1 ? "Lihat Skor Akhir" : "Soal Berikutnya →";
+}
+
+function nextGameQuestion() {
+  gameIndex++;
+  if (gameIndex < shuffledGameWords.length) {
+    renderGameQuestion();
+  } else {
+    document.getElementById("game-progress").style.width = "100%";
+    document.getElementById("game-area").classList.add("hidden");
+    document.getElementById("game-complete-card").classList.remove("hidden");
+    document.getElementById("game-final-score").textContent = `${gameScore} / ${shuffledGameWords.length * 10}`;
+  }
+}
+
+function updateGameScore() {
+  document.getElementById("game-score").textContent = gameScore;
+}
+
+/* ==========================================================================
+   LOGIKA LATIHAN PILIHAN GANDA (10 SOAL)
+   ========================================================================== */
+function initLatihan() {
+  latihanIndex = 0;
+  latihanScore = 0;
+  document.getElementById("latihan-score").textContent = 0;
+  document.getElementById("latihan-area").classList.remove("hidden");
+  document.getElementById("latihan-complete-card").classList.add("hidden");
+  renderLatihan();
+}
+
+function renderLatihan() {
+  const q = LATIHAN_QUESTIONS[latihanIndex];
+  document.getElementById("latihan-num").textContent = latihanIndex + 1;
+  document.getElementById("latihan-topic").textContent = q.topic;
+  document.getElementById("latihan-question").innerHTML = q.question;
+
+  const progress = (latihanIndex / LATIHAN_QUESTIONS.length) * 100;
+  document.getElementById("latihan-progress").style.width = `${progress}%`;
+
+  const optionsContainer = document.getElementById("latihan-options");
+  optionsContainer.innerHTML = "";
+
+  const letters = ["A", "B", "C", "D"];
+  q.options.forEach((optText, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<strong>${letters[idx]}.</strong> <span>${optText}</span>`;
+    btn.onclick = () => checkLatihanAnswer(idx, btn);
+    optionsContainer.appendChild(btn);
+  });
+
+  const fbBox = document.getElementById("latihan-feedback");
+  fbBox.classList.add("hidden");
+  fbBox.classList.remove("is-correct", "is-wrong");
+}
+
+function checkLatihanAnswer(selectedIndex, clickedBtn) {
+  const q = LATIHAN_QUESTIONS[latihanIndex];
+  const allButtons = document.querySelectorAll("#latihan-options .option-btn");
+
+  allButtons.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === q.answer) {
+      btn.classList.add("correct");
+    }
+  });
+
+  const fbBox = document.getElementById("latihan-feedback");
+  const fbTitle = document.getElementById("latihan-fb-title");
+  const fbDesc = document.getElementById("latihan-fb-desc");
+
+  fbBox.classList.remove("hidden");
+
+  if (selectedIndex === q.answer) {
+    latihanScore += 10;
+    document.getElementById("latihan-score").textContent = latihanScore;
+    fbBox.classList.add("is-correct");
+    fbTitle.textContent = "✅ Jawaban Benar (+10 Poin)";
+  } else {
+    clickedBtn.classList.add("wrong");
+    fbBox.classList.add("is-wrong");
+    fbTitle.textContent = "❌ Jawaban Belum Tepat";
+  }
+
+  fbDesc.textContent = `Pembahasan: ${q.explanation}`;
+  document.getElementById("latihan-next-btn").textContent =
+    latihanIndex === LATIHAN_QUESTIONS.length - 1 ? "Selesai Latihan" : "Soal Berikutnya →";
+}
+
+function nextLatihan() {
+  latihanIndex++;
+  if (latihanIndex < LATIHAN_QUESTIONS.length) {
+    renderLatihan();
+  } else {
+    document.getElementById("latihan-progress").style.width = "100%";
+    document.getElementById("latihan-area").classList.add("hidden");
+    document.getElementById("latihan-complete-card").classList.remove("hidden");
+    document.getElementById("latihan-final-score").textContent = latihanScore;
+  }
+}
+
+/* ==========================================================================
+   LOGIKA EVALUASI AKHIR (SOAL & OPSI DIACAK)
+   ========================================================================== */
+function startEvaluation(event) {
+  event.preventDefault();
+  const nameVal = document.getElementById("student-name").value.trim();
+  const classVal = document.getElementById("student-class").value;
+
+  if (!nameVal || !classVal) return;
+
+  currentStudent = { name: nameVal, className: classVal };
+  isResultSaved = false;
+
+  // Acak urutan 10 soal & acak urutan 4 pilihan pada masing-masing soal
+  activeEvalQuestions = shuffleArray(EVALUATION_QUESTIONS).map(q => ({
+    ...q,
+    shuffledOptions: shuffleArray(q.options)
+  }));
+
+  document.getElementById("display-student-info").textContent = `${currentStudent.name} (${currentStudent.className})`;
+  document.getElementById("eval-answered-count").textContent = "0";
+  document.getElementById("eval-validation-msg").classList.add("hidden");
+
+  renderEvaluationForm();
+
+  document.getElementById("eval-intro-card").classList.add("hidden");
+  document.getElementById("eval-questions-wrapper").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderEvaluationForm() {
+  const container = document.getElementById("eval-questions-container");
+  container.innerHTML = "";
+
+  activeEvalQuestions.forEach((q, qIdx) => {
+    const card = document.createElement("div");
+    card.className = "eval-item-card";
+    card.id = `eval-card-${qIdx}`;
+
+    let optionsHTML = "";
+    q.shuffledOptions.forEach((optText, oIdx) => {
+      const inputId = `q_${qIdx}_opt_${oIdx}`;
+      optionsHTML += `
+        <label class="eval-radio-label" for="${inputId}">
+          <input type="radio" id="${inputId}" name="eval_q_${qIdx}" value="${oIdx}" onchange="updateEvalAnsweredCount()">
+          <span>${optText}</span>
+        </label>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="question-text">${qIdx + 1}. ${q.question}</div>
+      <div>${optionsHTML}</div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+function updateEvalAnsweredCount() {
+  let answered = 0;
+  activeEvalQuestions.forEach((_, idx) => {
+    const selected = document.querySelector(`input[name="eval_q_${idx}"]:checked`);
+    if (selected) {
+      answered++;
+      document.getElementById(`eval-card-${idx}`).classList.remove("unanswered");
+    }
+  });
+  document.getElementById("eval-answered-count").textContent = answered;
+}
+
+function submitEvaluation(event) {
+  event.preventDefault();
+
+  let allAnswered = true;
+  let firstUnansweredEl = null;
+
+  // Validasi: Tidak boleh mengirim jawaban kosong
+  activeEvalQuestions.forEach((_, idx) => {
+    const selected = document.querySelector(`input[name="eval_q_${idx}"]:checked`);
+    const cardEl = document.getElementById(`eval-card-${idx}`);
+    if (!selected) {
+      allAnswered = false;
+      cardEl.classList.add("unanswered");
+      if (!firstUnansweredEl) firstUnansweredEl = cardEl;
+    } else {
+      cardEl.classList.remove("unanswered");
+    }
+  });
+
+  if (!allAnswered) {
+    document.getElementById("eval-validation-msg").classList.remove("hidden");
+    if (firstUnansweredEl) {
+      firstUnansweredEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    return;
+  }
+
+  document.getElementById("eval-validation-msg").classList.add("hidden");
+
+  // Hitung skor otomatis
+  let correctCount = 0;
+  activeEvalQuestions.forEach((q, idx) => {
+    const selectedIdx = parseInt(document.querySelector(`input[name="eval_q_${idx}"]:checked`).value, 10);
+    const chosenText = q.shuffledOptions[selectedIdx];
+    if (chosenText === q.correctText) {
+      correctCount++;
+    }
+  });
+
+  const totalQuestions = activeEvalQuestions.length;
+  const wrongCount = totalQuestions - correctCount;
+  const finalScore = Math.round((correctCount / totalQuestions) * 100);
+  const percentage = `${finalScore}%`;
+
+  // Tentukan kategori & pesan motivasi
+  let category = "";
+  let motivation = "";
+
+  if (finalScore >= 90) {
+    category = "Sangat Baik (Mumtaz)";
+    motivation = "مُمْتَاز! Luar biasa! Pemahamanmu tentang Al-Kalimah sudah sangat matang. Pertahankan semangat belajarmu!";
+  } else if (finalScore >= 75) {
+    category = "Baik (Jayyid Jiddan)";
+    motivation = "جَيِّدٌ جِدًّا! Hasil yang bagus dan sudah melampaui batas ketuntasan. Terus berlatih menganalisis teks Arab!";
+  } else if (finalScore >= 60) {
+    category = "Cukup (Maqbul)";
+    motivation = "Hasilmu cukup baik, namun masih perlu meninjau kembali perbedaan antara Isim, Fi'il, dan Harf agar semakin teliti.";
+  } else {
+    category = "Perlu Bimbingan";
+    motivation = "Jangan berkecil hati! Silakan pelajari kembali kartu materi dan permainan klasifikasi kata, lalu ulangi evaluasi ini.";
+  }
+
+  latestEvalResult = {
+    nama: currentStudent.name,
+    kelas: currentStudent.className,
+    materi: CONFIG.MATERI_NAME,
+    nilai: finalScore,
+    benar: correctCount,
+    salah: wrongCount
+  };
+
+  // Tampilkan di halaman hasil belajar
+  document.getElementById("res-name").textContent = currentStudent.name;
+  document.getElementById("res-class").textContent = currentStudent.className;
+  document.getElementById("res-category").textContent = category;
+  document.getElementById("res-score").textContent = finalScore;
+  document.getElementById("res-correct").textContent = correctCount;
+  document.getElementById("res-wrong").textContent = wrongCount;
+  document.getElementById("res-percent").textContent = percentage;
+  document.getElementById("res-motivation").textContent = motivation;
+
+  // Reset tombol simpan
+  const saveBtn = document.getElementById("btn-save-sheets");
+  saveBtn.disabled = false;
+  saveBtn.textContent = "💾 Simpan Hasil";
+  document.getElementById("save-status-box").classList.add("hidden");
+
+  navigateTo("page-hasil");
+}
+
+function retryEvaluation() {
+  document.getElementById("eval-questions-wrapper").classList.add("hidden");
+  document.getElementById("eval-intro-card").classList.remove("hidden");
+  navigateTo("page-evaluasi");
+}
+
+/* ==========================================================================
+   INTEGRASI PENGIRIMAN DATA KE GOOGLE SHEETS VIA APPS SCRIPT
+   ========================================================================== */
+async function saveResultToSheets() {
+  if (!latestEvalResult || isResultSaved) return;
+
+  const statusBox = document.getElementById("save-status-box");
+  const saveBtn = document.getElementById("btn-save-sheets");
+
+  if (!CONFIG.GOOGLE_APPS_SCRIPT_URL || CONFIG.GOOGLE_APPS_SCRIPT_URL.includes("PASTE_URL")) {
+    statusBox.className = "save-status error";
+    statusBox.textContent = "⚠️ URL Google Apps Script belum dipasang oleh guru pada file script.js.";
+    statusBox.classList.remove("hidden");
+    return;
+  }
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Menyimpan...";
+  statusBox.className = "save-status loading";
+  statusBox.textContent = "⏳ Sedang mengirim hasil evaluasi ke Google Sheets...";
+  statusBox.classList.remove("hidden");
+
+  try {
+    // Menggunakan mode no-cors agar kompatibel penuh dengan redirect Google Apps Script Web App
+    await fetch(CONFIG.GOOGLE_APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(latestEvalResult)
+    });
+
+    isResultSaved = true;
+    saveBtn.textContent = "✓ Tersimpan";
+    statusBox.className = "save-status success";
+    statusBox.textContent = "✅ Berhasil! Nilai evaluasi telah tercatat di Google Sheets guru.";
+  } catch (error) {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "💾 Simpan Hasil";
+    statusBox.className = "save-status error";
+    statusBox.textContent = "❌ Gagal terhubung ke server. Periksa koneksi internet lalu coba tekan Simpan Hasil kembali.";
+  }
+}
